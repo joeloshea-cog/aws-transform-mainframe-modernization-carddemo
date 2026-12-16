@@ -1,0 +1,25 @@
+name: transaction-posting
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/transaction-posting
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      # Includes the parity gate (ParityTest): Java output against the COBOL output in parity/expected.
+      - run: mvn -B -ntp verify
+      - name: Every in-scope requirement is named or tagged by a test
+        working-directory: .
+        run: parity/check-requirements.sh
