@@ -18,4 +18,8 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+      # Includes the parity gate (ParityTest): Java output against the COBOL output in parity/expected.
       - run: mvn -B -ntp verify
+      - name: Every in-scope requirement is named or tagged by a test
+        working-directory: .
+        run: parity/check-requirements.sh

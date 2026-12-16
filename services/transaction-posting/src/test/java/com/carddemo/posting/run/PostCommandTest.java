@@ -25,11 +25,16 @@ class PostCommandTest {
     private static final String INPUT = "--input=" + SampleData.DAILY_TRANSACTIONS;
     private static final String FAKES = "--posting.test.fakes=true";
 
+    /** S0 check 5 with the real validator, poster and reject sink in place of the stubs. */
     @Test
-    void withTheStubsPostOnTheSampleFileProcesses300AndExitsZero(CapturedOutput output) {
-        int exitCode = PostingApplication.run("post", INPUT);
+    void postOnTheLoadedSampleFileProcesses300AndExitsFour(CapturedOutput output) {
+        String database = "--spring.datasource.url=jdbc:h2:mem:postcommand;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1";
+        assertThat(PostingApplication.run("load", "--accounts=" + SampleData.ACCOUNTS,
+                "--xref=" + SampleData.CARD_XREF, "--tcatbal=" + SampleData.TRAN_CAT_BALANCES, database)).isZero();
 
-        assertThat(exitCode).isZero();
+        int exitCode = PostingApplication.run("post", INPUT, database);
+
+        assertThat(exitCode).isEqualTo(4);
         assertThat(output.getOut()).contains("TRANSACTIONS PROCESSED :000000300");
     }
 

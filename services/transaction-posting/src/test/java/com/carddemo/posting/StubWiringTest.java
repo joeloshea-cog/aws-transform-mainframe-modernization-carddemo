@@ -1,7 +1,7 @@
 package com.carddemo.posting;
 
 import com.carddemo.posting.output.RejectSink;
-import com.carddemo.posting.output.StubRejectSink;
+import com.carddemo.posting.output.FileAndTableRejectSink;
 import com.carddemo.posting.posting.Clock;
 import com.carddemo.posting.posting.DatabaseTransactionPoster;
 import com.carddemo.posting.posting.SystemClock;
@@ -34,10 +34,10 @@ class StubWiringTest {
         @Autowired Clock clock;
 
         @Test
-        void theServiceStartsWithTheStubs() {
+        void theServiceStartsWithTheRealBeansAndTheSystemClock() {
             assertThat(validator).isInstanceOf(CobolTransactionValidator.class);
             assertThat(poster).isInstanceOf(DatabaseTransactionPoster.class);
-            assertThat(rejectSink).isInstanceOf(com.carddemo.posting.output.FileAndTableRejectSink.class);
+            assertThat(rejectSink).isInstanceOf(FileAndTableRejectSink.class);
             assertThat(clock).isInstanceOf(SystemClock.class);
             assertThat(clock.now()).isNotNull();
         }

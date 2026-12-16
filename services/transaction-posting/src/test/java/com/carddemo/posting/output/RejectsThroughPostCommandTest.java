@@ -1,6 +1,7 @@
 package com.carddemo.posting.output;
 
 import com.carddemo.posting.SampleData;
+import com.carddemo.posting.posting.TransactionPoster;
 import com.carddemo.posting.record.DailyTransactionRecord;
 import com.carddemo.posting.record.RecordFile;
 import com.carddemo.posting.run.CommandDispatcher;
@@ -47,6 +48,13 @@ class RejectsThroughPostCommandTest {
             return (DailyTransactionRecord t) -> count.incrementAndGet() % 3 == 0
                     ? ValidationResult.rejected(102, "OVERLIMIT TRANSACTION", null, null)
                     : ValidationResult.valid(null, null);
+        }
+
+        /** The fake validator looks nothing up, so the real poster would refuse its results. */
+        @Bean
+        @Primary
+        TransactionPoster noPosting() {
+            return (transaction, validation) -> { };
         }
     }
 
