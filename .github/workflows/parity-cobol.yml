@@ -1,0 +1,28 @@
+name: COBOL expected output
+
+# Re-runs the COBOL under GnuCOBOL and checks that the committed files in
+# parity/expected are what it produces. Java builds do not need this job
+# or GnuCOBOL; they read the committed files.
+on:
+  pull_request:
+    paths:
+      - 'parity/**'
+      - 'app/cbl/CBTRN01C.cbl'
+      - 'app/cbl/CBTRN02C.cbl'
+      - 'app/cpy/**'
+      - 'app/data/ASCII/**'
+      - '.github/workflows/parity-cobol.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-expected:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GnuCOBOL 3.1.2
+        run: sudo apt-get update && sudo apt-get install -y gnucobol3
+      - name: Run the COBOL twice and check the expected files
+        run: parity/check-expected.sh
