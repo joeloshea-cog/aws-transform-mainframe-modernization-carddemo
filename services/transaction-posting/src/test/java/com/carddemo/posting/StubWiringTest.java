@@ -37,7 +37,7 @@ class StubWiringTest {
         void theServiceStartsWithTheStubs() {
             assertThat(validator).isInstanceOf(StubTransactionValidator.class);
             assertThat(poster).isInstanceOf(StubTransactionPoster.class);
-            assertThat(rejectSink).isInstanceOf(StubRejectSink.class);
+            assertThat(rejectSink).isInstanceOf(com.carddemo.posting.output.FileAndTableRejectSink.class);
             assertThat(clock).isInstanceOf(SystemClock.class);
             assertThat(validator.validate(null).isValid()).isTrue();
             assertThat(clock.now()).isNotNull();
