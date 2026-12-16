@@ -1,0 +1,24 @@
+transaction_id	expected_code	what_it_shows
+0000000000000001	0000	Posted. Category balance (1, 01, 0001) exists and is updated.
+0000000000000002	0100	Card is not in the cross-reference file.
+0000000000000003	0101	Card is known but its account 99 has no account record.
+0000000000000004	0000	Posted. Exactly equal to the credit limit.
+0000000000000005	0102	One cent over the limit after transaction 4.
+0000000000000006	0103	Account expired the day before; well within the limit.
+0000000000000007	0103	Over the limit and after expiry: 103 overwrites 102.
+0000000000000008	0103	After expiry only, same account as 7.
+0000000000000009	0000	Posted. Transaction date equals the expiry date.
+0000000000000010	0103	One day after the expiry date.
+0000000000000011	0000	Posted. Negative amount goes to cycle debit; category balance (1, 03, 0001) is created.
+0000000000000012	0000	Posted. Zero amount; category balance (1, 01, 0002) is created with zero.
+0000000000000013	0000	Posted. Limit 100, first purchase.
+0000000000000014	0102	60 + 60 is over 100: depends on transaction 13 being posted first.
+0000000000000015	0000	Posted. A return on account 6.
+0000000000000016	0102	Credit 60 minus debit -30 plus 60 is 150: the return made the check stricter (plan section 6, item 23).
+0000000000000017	0000	Posted. 60 minus -30 plus 10 is exactly 100.
+0000000000000018	0000	Posted. Starting cycle totals 200 and -50: 200 minus -50 plus 50 is exactly 300.
+0000000000000019	0102	One cent over on account 7.
+0000000000000020	0000	Posted. Return of the full amount on account 4.
+0000000000000021	0102	Balance is back to zero but credit 500 minus debit -500 plus 0.01 is over 500.
+0000000000000022	0000	Posted. Same category balance as transaction 1, updated a second time.
+0000000000000023	0103	A return on an expired account is rejected too.
