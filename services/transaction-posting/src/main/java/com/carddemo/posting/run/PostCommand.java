@@ -1,36 +1,21 @@
 package com.carddemo.posting.run;
 
-import com.carddemo.posting.output.RejectSink;
-import com.carddemo.posting.posting.TransactionPoster;
-import com.carddemo.posting.record.DailyTransactionRecord;
-import com.carddemo.posting.record.RecordFile;
-import com.carddemo.posting.store.PostingRunRepository;
-import com.carddemo.posting.validation.TransactionValidator;
-import com.carddemo.posting.validation.ValidationResult;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Path;
 
 /**
- * Stub until S2: {@code post --input=<file> [--rejects=<file>]}. Reads and parses every record and
- * passes it through the validator to the poster or the reject sink. No COBOL count lines, no
- * return code 4, no transaction per record, no error handling yet.
+ * {@code post --input=<file> [--rejects=<file>]}. Exit code 0, 4 if any transaction was rejected,
+ * 16 if the run stopped on a failure.
  */
 @Component
 public class PostCommand implements CliCommand {
 
-    private final TransactionValidator validator;
-    private final TransactionPoster poster;
-    private final RejectSink rejectSink;
-    private final PostingRunRepository runs;
+    private final PostingRunner runner;
 
-    public PostCommand(TransactionValidator validator, TransactionPoster poster, RejectSink rejectSink,
-                       PostingRunRepository runs) {
-        this.validator = validator;
-        this.poster = poster;
-        this.rejectSink = rejectSink;
-        this.runs = runs;
+    public PostCommand(PostingRunner runner) {
+        this.runner = runner;
     }
 
     @Override
@@ -46,27 +31,7 @@ public class PostCommand implements CliCommand {
             return CommandDispatcher.EXIT_USAGE;
         }
         String rejects = CommandDispatcher.option(args, "rejects");
-        long runId = runs.start(input);
-        int read = 0;
-        int rejected = 0;
-        rejectSink.open(runId, rejects == null ? null : Path.of(rejects));
-        try {
-            for (String line : RecordFile.readLines(Path.of(input))) {
-                DailyTransactionRecord transaction = DailyTransactionRecord.parse(line);
-                read++;
-                ValidationResult result = validator.validate(transaction);
-                if (result.isValid()) {
-                    poster.post(transaction, result);
-                } else {
-                    rejected++;
-                    rejectSink.reject(line, result.reasonCode(), result.description());
-                }
-            }
-        } finally {
-            rejectSink.close();
-        }
-        runs.finish(runId, read, rejected, 0);
-        System.out.println("RECORDS READ :" + read);
-        return 0;
+        return runner.run(input, Path.of(input), rejects == null ? null : Path.of(rejects), System.out)
+                .returnCode();
     }
 }
