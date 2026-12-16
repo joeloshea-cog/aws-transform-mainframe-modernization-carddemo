@@ -2,10 +2,14 @@ package com.carddemo.posting.run;
 
 import com.carddemo.posting.PostingApplication;
 import com.carddemo.posting.SampleData;
+import com.carddemo.posting.posting.TransactionPoster;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -13,9 +17,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ExtendWith(OutputCaptureExtension.class)
 class PostCommandTest {
 
+    /** The stub validator looks nothing up, so the real poster cannot be used with it. */
+    @TestConfiguration
+    static class NoPosting {
+        @Bean
+        @Primary
+        TransactionPoster noPosting() {
+            return (transaction, validation) -> { };
+        }
+    }
+
     @Test
     void postOnTheSampleFileReads300RecordsAndExitsZero(CapturedOutput output) {
-        int exitCode = PostingApplication.run("post", "--input=" + SampleData.DAILY_TRANSACTIONS);
+        int exitCode = PostingApplication.run("post", "--input=" + SampleData.DAILY_TRANSACTIONS,
+                "--spring.main.sources=" + NoPosting.class.getName());
 
         assertThat(exitCode).isZero();
         assertThat(output.getOut()).contains("RECORDS READ :300");

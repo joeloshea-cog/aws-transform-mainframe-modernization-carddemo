@@ -3,7 +3,7 @@ package com.carddemo.posting;
 import com.carddemo.posting.output.RejectSink;
 import com.carddemo.posting.output.StubRejectSink;
 import com.carddemo.posting.posting.Clock;
-import com.carddemo.posting.posting.StubTransactionPoster;
+import com.carddemo.posting.posting.DatabaseTransactionPoster;
 import com.carddemo.posting.posting.SystemClock;
 import com.carddemo.posting.posting.TransactionPoster;
 import com.carddemo.posting.record.DailyTransactionRecord;
@@ -36,7 +36,7 @@ class StubWiringTest {
         @Test
         void theServiceStartsWithTheStubs() {
             assertThat(validator).isInstanceOf(StubTransactionValidator.class);
-            assertThat(poster).isInstanceOf(StubTransactionPoster.class);
+            assertThat(poster).isInstanceOf(DatabaseTransactionPoster.class);
             assertThat(rejectSink).isInstanceOf(StubRejectSink.class);
             assertThat(clock).isInstanceOf(SystemClock.class);
             assertThat(validator.validate(null).isValid()).isTrue();
@@ -70,7 +70,7 @@ class StubWiringTest {
         void aBeanOfTheInterfaceReplacesItsStubOnly() {
             assertThat(validator.validate(null).reasonCode()).isEqualTo(102);
             assertThat(clock.now()).isEqualTo(LocalDateTime.of(2026, 1, 2, 3, 4, 5));
-            assertThat(poster).isInstanceOf(StubTransactionPoster.class);
+            assertThat(poster).isInstanceOf(DatabaseTransactionPoster.class);
         }
     }
 }
